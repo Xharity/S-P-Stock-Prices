@@ -1,9 +1,9 @@
 table 'Holding Periods'
-	lineageTag: d5feb1ec-aa4f-44fe-93a2-756aaa416469
+	lineageTag: ceeafe25-6a85-41ad-a88c-393ef7646f74
 
 	column holding_period
 		dataType: string
-		lineageTag: 97d44f56-19c2-45b0-98ff-3ffd9c0fddcf
+		lineageTag: 8c3313ed-d465-4df3-8196-e0a22f090f42
 		summarizeBy: none
 		sourceColumn: holding_period
 		sortByColumn: period_order
@@ -14,7 +14,7 @@ table 'Holding Periods'
 		dataType: int64
 		formatString: 0
 		isHidden
-		lineageTag: 5bd0cf72-2b11-4873-b2a5-22b5f7f0cefb
+		lineageTag: 44666310-9c4d-4bc4-b619-d979b41cec47
 		summarizeBy: none
 		sourceColumn: period_order
 
@@ -23,7 +23,7 @@ table 'Holding Periods'
 	column index_loss_chance
 		dataType: double
 		formatString: 0%
-		lineageTag: 18453474-b851-4c90-ae89-650a9a52a3d2
+		lineageTag: a275b14d-6f4f-40b3-b5a2-7454a4f2fd2c
 		summarizeBy: none
 		sourceColumn: index_loss_chance
 
@@ -32,7 +32,7 @@ table 'Holding Periods'
 	column stock_loss_chance
 		dataType: double
 		formatString: 0%
-		lineageTag: 618d6d21-330e-4ace-8ba2-6a1b02d6462a
+		lineageTag: 41a2361a-aae6-40cd-9133-b368327a3049
 		summarizeBy: none
 		sourceColumn: stock_loss_chance
 

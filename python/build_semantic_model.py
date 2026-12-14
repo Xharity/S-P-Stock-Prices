@@ -36,6 +36,8 @@ YEAR_M = csv_m("stock_years.csv", [("symbol", "type text"), ("year", "Int64.Type
 INDEX_M = csv_m("market_index.csv", [("date", "type date"), ("index_value", "type number"), ("drawdown", "type number"),
                                      ("daily_change", "type number"), ("volume_m", "type number"), ("month", "type date"),
                                      ("busiest_rank", "Int64.Type"), ("busy_label", "type text"), ("year", "Int64.Type")])
+SEG_M = csv_m("index_segments.csv", [("date", "type date"), ("segment", "type text"), ("direction", "type text"),
+                                     ("index_value", "type number")])
 HOLD_M = csv_m("holding_periods.csv", [("holding_period", "type text"), ("period_order", "Int64.Type"),
                                        ("index_loss_chance", "type number"), ("stock_loss_chance", "type number")])
 
@@ -49,6 +51,7 @@ M = [measure("Companies", "COUNTROWS ( Stocks )", "#,0", "Market"),
      measure("Share Up In Year", "DIVIDE ( COUNTROWS ( FILTER ( 'Stock Years', 'Stock Years'[year_change] > 0 ) ), COUNTROWS ( 'Stock Years' ) )", "0%", "Year"),
      measure("Index Value", "SUM ( 'Market Index'[index_value] )", "0", "Index"),
      measure("Index End Value", "CALCULATE ( [Index Value], LASTDATE ( 'Market Index'[date] ) )", "0", "Index"),
+     measure("Index Path", "SUM ( 'Index Segments'[index_value] )", "0", "Index"),
      measure("Index Gain", "DIVIDE ( [Index End Value], 100 ) - 1", "0%", "Index"),
      measure("Index Drawdown", "MIN ( 'Market Index'[drawdown] )", "0%", "Risk"),
      measure("Median Stock Fall", f"CALCULATE ( MEDIAN ( Stocks[max_drawdown] ), {R} )", "0%", "Risk"),
@@ -73,6 +76,8 @@ table("Stock Years", [col("symbol", "string", hidden=True), col("year", "int64",
 table("Market Index", [col("date", "dateTime", "Long Date"), col("index_value", "double", "0"), col("drawdown", "double", "0%"),
                        col("daily_change", "double", "0.0%"), col("volume_m", "double", "#,0"), col("month", "dateTime", "mmm yyyy"),
                        col("busiest_rank", "int64", "0"), col("busy_label", "string"), col("year", "int64", "0")], INDEX_M)
+table("Index Segments", [col("date", "dateTime", "Long Date"), col("segment", "string"), col("direction", "string"),
+                         col("index_value", "double", "0")], SEG_M)
 table("Holding Periods", [col("holding_period", "string", sort_by="period_order"), col("period_order", "int64", "0", hidden=True),
                           col("index_loss_chance", "double", "0%"), col("stock_loss_chance", "double", "0%")], HOLD_M)
 (DEF / "relationships.tmdl").write_text(f"relationship {u()}\n\tfromColumn: 'Stock Years'.symbol\n\ttoColumn: Stocks.symbol\n")
@@ -82,8 +87,8 @@ table("Holding Periods", [col("holding_period", "string", sort_by="period_order"
 (DEF / "model.tmdl").write_text(
     "model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n"
     "\tdiscourageImplicitMeasures\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n\n"
-    '\tannotation __PBI_TimeIntelligenceEnabled = 0\n\n\tannotation PBI_QueryOrder = ["DataFolder","Stocks","Stock Years","Market Index","Holding Periods"]\n\n'
-    "ref table Stocks\nref table 'Stock Years'\nref table 'Market Index'\nref table 'Holding Periods'\n")
+    '\tannotation __PBI_TimeIntelligenceEnabled = 0\n\n\tannotation PBI_QueryOrder = ["DataFolder","Stocks","Stock Years","Market Index","Index Segments","Holding Periods"]\n\n'
+    "ref table Stocks\nref table 'Stock Years'\nref table 'Market Index'\nref table 'Index Segments'\nref table 'Holding Periods'\n")
 (DEF / "database.tmdl").write_text("database\n\tcompatibilityLevel: 1600\n")
 (SM / "definition.pbism").write_text('{\n  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",\n  "version": "4.2",\n  "settings": {}\n}\n')
 (SM / ".platform").write_text('{\n  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",\n'

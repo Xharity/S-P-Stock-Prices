@@ -1,5 +1,5 @@
 table Stocks
-	lineageTag: afbf550b-7c93-4901-a088-7bc2606fe028
+	lineageTag: dd6efdb0-eff2-4f68-944b-4ae1261cf17d
 
 	measure Companies = COUNTROWS ( Stocks )
 		formatString: #,0
@@ -46,69 +46,74 @@ table Stocks
 		displayFolder: Index
 		lineageTag: dbf04877-2472-40d0-82ff-2ea3cb854d0c
 
+	measure 'Index Path' = SUM ( 'Index Segments'[index_value] )
+		formatString: 0
+		displayFolder: Index
+		lineageTag: fc8e2179-469c-4e35-a30d-40ec311fd092
+
 	measure 'Index Gain' = DIVIDE ( [Index End Value], 100 ) - 1
 		formatString: 0%
 		displayFolder: Index
-		lineageTag: fc8e2179-469c-4e35-a30d-40ec311fd092
+		lineageTag: d0258b59-856d-40ad-b4be-c89b3be6a77f
 
 	measure 'Index Drawdown' = MIN ( 'Market Index'[drawdown] )
 		formatString: 0%
 		displayFolder: Risk
-		lineageTag: d0258b59-856d-40ad-b4be-c89b3be6a77f
+		lineageTag: 806d68df-a730-44c8-ada2-58dffc4a04fc
 
 	measure 'Median Stock Fall' = CALCULATE ( MEDIAN ( Stocks[max_drawdown] ), Stocks[ranked] = TRUE () )
 		formatString: 0%
 		displayFolder: Risk
-		lineageTag: 806d68df-a730-44c8-ada2-58dffc4a04fc
+		lineageTag: d7a1cf78-db76-465c-8d02-c38d63efe95e
 
 	measure 'Share That Halved' = DIVIDE ( CALCULATE ( COUNTROWS ( Stocks ), Stocks[ranked] = TRUE (), Stocks[max_drawdown] <= -0.5 ), [Ranked Stocks] )
 		formatString: 0%
 		displayFolder: Risk
-		lineageTag: d7a1cf78-db76-465c-8d02-c38d63efe95e
+		lineageTag: cd9f066c-d753-4d04-9bb6-5caf9700aa22
 
 	measure 'Index Loss Chance' = SUM ( 'Holding Periods'[index_loss_chance] )
 		formatString: 0%
 		displayFolder: Risk
-		lineageTag: cd9f066c-d753-4d04-9bb6-5caf9700aa22
+		lineageTag: 3826657c-c070-469d-b7e7-a4814d87f7dd
 
 	measure 'Stock Loss Chance' = SUM ( 'Holding Periods'[stock_loss_chance] )
 		formatString: 0%
 		displayFolder: Risk
-		lineageTag: 3826657c-c070-469d-b7e7-a4814d87f7dd
+		lineageTag: c714da57-e27f-450f-aebc-3eeec971e472
 
 	measure 'One Year Stock Loss Chance' = CALCULATE ( [Stock Loss Chance], 'Holding Periods'[holding_period] = "1 year" )
 		formatString: 0%
 		displayFolder: Risk
-		lineageTag: c714da57-e27f-450f-aebc-3eeec971e472
+		lineageTag: cd515732-81b7-490b-bd86-1f83b5266aa6
 
 	measure 'Index Volatility' = STDEV.S ( 'Market Index'[daily_change] ) * SQRT ( 252 )
 		formatString: 0%
 		displayFolder: Risk
-		lineageTag: cd515732-81b7-490b-bd86-1f83b5266aa6
+		lineageTag: b3ca3bda-5a2d-4dca-865c-4b04fc6dd7d4
 
 	measure 'Average Daily Volume' = DIVIDE ( AVERAGE ( 'Market Index'[volume_m] ), 1000 )
 		formatString: 0.0 "bn"
 		displayFolder: Trading
-		lineageTag: b3ca3bda-5a2d-4dca-865c-4b04fc6dd7d4
+		lineageTag: 2375fe34-a687-42a3-9038-23494aca8000
 
 	measure 'Day Volume' = DIVIDE ( SUM ( 'Market Index'[volume_m] ), 1000 )
 		formatString: 0.0 "bn"
 		displayFolder: Trading
-		lineageTag: 2375fe34-a687-42a3-9038-23494aca8000
+		lineageTag: 0d1f6309-26cf-4aec-9ed4-f3b81d9da96d
 
 	measure 'Busiest Day Volume' = DIVIDE ( MAX ( 'Market Index'[volume_m] ), 1000 )
 		formatString: 0.0 "bn"
 		displayFolder: Trading
-		lineageTag: 0d1f6309-26cf-4aec-9ed4-f3b81d9da96d
+		lineageTag: bdb96c41-3d44-4f99-9cff-6f41be8c3546
 
 	measure 'Companies Joined' = CALCULATE ( COUNTROWS ( Stocks ), Stocks[joined] = TRUE () )
 		formatString: #,0
 		displayFolder: Trading
-		lineageTag: bdb96c41-3d44-4f99-9cff-6f41be8c3546
+		lineageTag: 8c157b01-bbaa-4be8-b7a7-6c4f72b7f57d
 
 	column symbol
 		dataType: string
-		lineageTag: 8c157b01-bbaa-4be8-b7a7-6c4f72b7f57d
+		lineageTag: 7de01290-de56-4ece-9d0c-6f3ebafe7770
 		summarizeBy: none
 		sourceColumn: symbol
 
@@ -117,7 +122,7 @@ table Stocks
 	column first_date
 		dataType: dateTime
 		formatString: Long Date
-		lineageTag: 7de01290-de56-4ece-9d0c-6f3ebafe7770
+		lineageTag: 8be49b92-3425-4c48-aa20-269e11f256f0
 		summarizeBy: none
 		sourceColumn: first_date
 
@@ -126,7 +131,7 @@ table Stocks
 	column last_date
 		dataType: dateTime
 		formatString: Long Date
-		lineageTag: 8be49b92-3425-4c48-aa20-269e11f256f0
+		lineageTag: c9f1dffc-6ba0-428e-9ce2-4631313b5d88
 		summarizeBy: none
 		sourceColumn: last_date
 
@@ -135,7 +140,7 @@ table Stocks
 	column trading_days
 		dataType: int64
 		formatString: 0
-		lineageTag: c9f1dffc-6ba0-428e-9ce2-4631313b5d88
+		lineageTag: d2e0e09c-cd3e-4e12-9a9d-b68abeca0920
 		summarizeBy: none
 		sourceColumn: trading_days
 
@@ -144,7 +149,7 @@ table Stocks
 	column first_close
 		dataType: double
 		formatString: 0.00
-		lineageTag: d2e0e09c-cd3e-4e12-9a9d-b68abeca0920
+		lineageTag: d394e18a-7aab-4593-91e3-42e746ae2ea4
 		summarizeBy: none
 		sourceColumn: first_close
 
@@ -153,7 +158,7 @@ table Stocks
 	column last_close
 		dataType: double
 		formatString: 0.00
-		lineageTag: d394e18a-7aab-4593-91e3-42e746ae2ea4
+		lineageTag: 9f2269bf-13a7-4227-b4a7-7745ae6e82fd
 		summarizeBy: none
 		sourceColumn: last_close
 
@@ -161,7 +166,7 @@ table Stocks
 
 	column full_history
 		dataType: boolean
-		lineageTag: 9f2269bf-13a7-4227-b4a7-7745ae6e82fd
+		lineageTag: e6789b79-4fe5-4b73-8759-2559aca9162f
 		summarizeBy: none
 		sourceColumn: full_history
 
@@ -169,7 +174,7 @@ table Stocks
 
 	column unadjusted_event
 		dataType: boolean
-		lineageTag: e6789b79-4fe5-4b73-8759-2559aca9162f
+		lineageTag: 270e1492-53b6-4cfd-b9b6-8d7bcfbfda2a
 		summarizeBy: none
 		sourceColumn: unadjusted_event
 
@@ -177,7 +182,7 @@ table Stocks
 
 	column ranked
 		dataType: boolean
-		lineageTag: 270e1492-53b6-4cfd-b9b6-8d7bcfbfda2a
+		lineageTag: 8269845d-61b3-4ff6-80a5-135e1f924b10
 		summarizeBy: none
 		sourceColumn: ranked
 
@@ -186,7 +191,7 @@ table Stocks
 	column four_year_change
 		dataType: double
 		formatString: 0%
-		lineageTag: 8269845d-61b3-4ff6-80a5-135e1f924b10
+		lineageTag: fd39ea9e-bff1-4156-9546-bd83933118f3
 		summarizeBy: none
 		sourceColumn: four_year_change
 
@@ -194,7 +199,7 @@ table Stocks
 
 	column ranking_group
 		dataType: string
-		lineageTag: fd39ea9e-bff1-4156-9546-bd83933118f3
+		lineageTag: 092b916c-d48e-4c37-acc7-0a1cb1674ef7
 		summarizeBy: none
 		sourceColumn: ranking_group
 
@@ -203,7 +208,7 @@ table Stocks
 	column volatility
 		dataType: double
 		formatString: 0%
-		lineageTag: 092b916c-d48e-4c37-acc7-0a1cb1674ef7
+		lineageTag: 8d314e4c-69d2-4648-a4ef-cd8d9b2eb790
 		summarizeBy: none
 		sourceColumn: volatility
 
@@ -212,7 +217,7 @@ table Stocks
 	column max_drawdown
 		dataType: double
 		formatString: 0%
-		lineageTag: 8d314e4c-69d2-4648-a4ef-cd8d9b2eb790
+		lineageTag: 53c2e043-5bbe-49d9-a5a9-e9ceb0596604
 		summarizeBy: none
 		sourceColumn: max_drawdown
 
@@ -220,7 +225,7 @@ table Stocks
 
 	column volatility_group
 		dataType: string
-		lineageTag: 53c2e043-5bbe-49d9-a5a9-e9ceb0596604
+		lineageTag: 72f1ab9a-10f5-4f20-b0a1-bcf72bd427ca
 		summarizeBy: none
 		sourceColumn: volatility_group
 		sortByColumn: volatility_order
@@ -231,7 +236,7 @@ table Stocks
 		dataType: int64
 		formatString: 0
 		isHidden
-		lineageTag: 72f1ab9a-10f5-4f20-b0a1-bcf72bd427ca
+		lineageTag: 3936e560-5ea3-412b-ba2a-0456ecda343e
 		summarizeBy: none
 		sourceColumn: volatility_order
 
@@ -239,7 +244,7 @@ table Stocks
 
 	column gain_band
 		dataType: string
-		lineageTag: 3936e560-5ea3-412b-ba2a-0456ecda343e
+		lineageTag: af6b428d-bc00-431f-9429-4ce12c0b52f9
 		summarizeBy: none
 		sourceColumn: gain_band
 		sortByColumn: gain_band_order
@@ -250,7 +255,7 @@ table Stocks
 		dataType: int64
 		formatString: 0
 		isHidden
-		lineageTag: af6b428d-bc00-431f-9429-4ce12c0b52f9
+		lineageTag: 27da65a4-8ff9-49f3-adbe-94dcc48946aa
 		summarizeBy: none
 		sourceColumn: gain_band_order
 
@@ -258,7 +263,7 @@ table Stocks
 
 	column joined
 		dataType: boolean
-		lineageTag: 27da65a4-8ff9-49f3-adbe-94dcc48946aa
+		lineageTag: 88e9f0f0-f056-4dc4-b705-a4c87bb339df
 		summarizeBy: none
 		sourceColumn: joined
 
@@ -267,7 +272,7 @@ table Stocks
 	column join_year
 		dataType: int64
 		formatString: 0
-		lineageTag: 88e9f0f0-f056-4dc4-b705-a4c87bb339df
+		lineageTag: afbf550b-7c93-4901-a088-7bc2606fe028
 		summarizeBy: none
 		sourceColumn: join_year
 

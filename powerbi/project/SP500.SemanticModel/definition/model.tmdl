@@ -9,9 +9,10 @@ model Model
 
 	annotation __PBI_TimeIntelligenceEnabled = 0
 
-	annotation PBI_QueryOrder = ["DataFolder","Stocks","Stock Years","Market Index","Holding Periods"]
+	annotation PBI_QueryOrder = ["DataFolder","Stocks","Stock Years","Market Index","Index Segments","Holding Periods"]
 
 ref table Stocks
 ref table 'Stock Years'
 ref table 'Market Index'
+ref table 'Index Segments'
 ref table 'Holding Periods'

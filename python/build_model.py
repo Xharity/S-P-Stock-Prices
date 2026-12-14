@@ -58,7 +58,24 @@ idx["year"] = idx.date.dt.year
 busy = idx.nlargest(5, "volume_m")
 idx["busiest_rank"] = idx.date.map(dict(zip(busy.date, range(1, 6)))).astype("Int64")
 idx["busy_label"] = idx.date.dt.strftime("%#d %b %Y" if __import__("os").name == "nt" else "%-d %b %Y").where(idx.busiest_rank.notna())
+# Colour the index line like a stock chart: each month green if it closed higher than the month before, red if lower.
+# Consecutive months moving the same way form one segment. Each segment also starts on the last day of the month
+# before it, so the coloured pieces join up into one unbroken line.
+month_end = idx.groupby("month").index_value.last()
+month_up = (month_end > month_end.shift(1).fillna(100.0))
+run = (month_up != month_up.shift()).cumsum()
+seg_rows = []
+for run_id, months in month_up.groupby(run):
+    up = bool(months.iloc[0])
+    seg = f"{'Rise' if up else 'Fall'} {run_id:02d}"
+    days = idx[idx.month.isin(months.index)]
+    prev = idx[idx.date < days.date.min()].tail(1)
+    for _, r in pd.concat([prev, days]).iterrows():
+        seg_rows.append({"date": r.date, "segment": seg, "direction": "Rising" if up else "Falling", "index_value": r.index_value})
+segments = pd.DataFrame(seg_rows)
+segments.to_csv(ROOT / "data/model/index_segments.csv", index=False)
 idx.to_csv(ROOT / "data/model/market_index.csv", index=False)
+print("rising months", int(month_up.sum()), "falling months", int((~month_up).sum()), "segments", segments.segment.nunique())
 # Chance of losing money by how long the money was held, bought on any trading day
 lv = idx.set_index("date").index_value
 rows = []

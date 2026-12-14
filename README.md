@@ -20,7 +20,7 @@ Data Source: CSV file of daily prices
 
 ETL Tools: Power Query, SQL (DuckDB) and Python for data preparation
 
-Data Modelling: a company table (Stocks) linked to a company and year table (Stock Years), with a daily index and trading table (Market Index) and a holding period table (Holding Periods)
+Data Modelling: a company table (Stocks) linked to a company and year table (Stock Years), with a daily index and trading table (Market Index), the index split into rising and falling stretches for the coloured line (Index Segments), and a holding period table (Holding Periods)
 
 Visualization Tool: Power BI project (PBIP)
 
@@ -88,7 +88,7 @@ Data Modelling: Stocks links to Stock Years on the ticker symbol, so filtering b
 
 DAX: 21 measures, including the median price gain, the share of stocks that rose, the equal weight gain, the largest index fall, the typical stock fall, the share of stocks that halved, the chance of a loss, index volatility, average shares traded per day and the companies that joined.
 
-Report Design: five pages on an ash canvas with a dark header naming the data set and a mustard rule under it. Mustard is the main colour for the KPIs, the index line, the headings and the card borders. Price movements follow the way a trading screen reads them: green for rises and red for falls, with a deeper shade on the bar that tells the story, such as NVIDIA, Chesapeake Energy and 2015. Neutral measures such as trading volume and volatility stay in mustard. Each visual sits in its own card with the insight written under it.
+Report Design: five pages on an ash canvas with a dark header naming the data set and a mustard rule under it. Mustard is the main colour for the KPIs, the bars, the headings and the card borders, with a deeper mustard on the bar that tells the story, such as NVIDIA, Chesapeake Energy and 2015. The one exception is the index line on the Market overview page, which reads like a trading screen: green for months that rose and red for months that fell. Each visual sits in its own card with the insight written under it.
 
 ![Data model](images/model_powerbi_view.png)
 

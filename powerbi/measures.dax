@@ -62,3 +62,6 @@ Companies =
 
 'Companies Joined' =
     CALCULATE ( COUNTROWS ( Stocks ), Stocks[joined] = TRUE () )
+
+'Index Path' =
+    SUM ( 'Index Segments'[index_value] )

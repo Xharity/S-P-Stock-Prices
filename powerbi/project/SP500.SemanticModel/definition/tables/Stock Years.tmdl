@@ -1,10 +1,10 @@
 table 'Stock Years'
-	lineageTag: 610eae6d-c5e9-4403-bb2f-a337bf1842d6
+	lineageTag: 8ccc77d5-e967-4efb-b3d0-16bfad6802e1
 
 	column symbol
 		dataType: string
 		isHidden
-		lineageTag: dd6efdb0-eff2-4f68-944b-4ae1261cf17d
+		lineageTag: c8e4f33a-0d84-49e6-a480-a220410830c2
 		summarizeBy: none
 		sourceColumn: symbol
 
@@ -13,7 +13,7 @@ table 'Stock Years'
 	column year
 		dataType: int64
 		formatString: 0
-		lineageTag: c8e4f33a-0d84-49e6-a480-a220410830c2
+		lineageTag: 83ace5d0-f21e-48fd-8ede-f51130d8f732
 		summarizeBy: none
 		sourceColumn: year
 
@@ -22,7 +22,7 @@ table 'Stock Years'
 	column year_change
 		dataType: double
 		formatString: 0%
-		lineageTag: 83ace5d0-f21e-48fd-8ede-f51130d8f732
+		lineageTag: 610eae6d-c5e9-4403-bb2f-a337bf1842d6
 		summarizeBy: none
 		sourceColumn: year_change
 

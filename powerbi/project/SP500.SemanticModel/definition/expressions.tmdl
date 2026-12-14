@@ -1,4 +1,4 @@
 expression DataFolder = "C:\Users\BUSINESS-ANALSYT\Downloads\CY DATA\S &P Stock prices\Project\data\model\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
-	lineageTag: 8c3313ed-d465-4df3-8196-e0a22f090f42
+	lineageTag: a9a1078e-7f48-467e-8c68-ee2dd34b35d0
 
 	annotation PBI_ResultType = Text
