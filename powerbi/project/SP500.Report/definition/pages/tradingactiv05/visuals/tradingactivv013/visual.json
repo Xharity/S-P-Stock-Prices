@@ -123,7 +123,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#D4A537'"
+                      "Value": "'#E0574B'"
                     }
                   }
                 }
@@ -138,7 +138,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#8C6414'"
+                      "Value": "'#A3302A'"
                     }
                   }
                 }
@@ -164,6 +164,47 @@
                     "Right": {
                       "Literal": {
                         "Value": "'24 Aug 2015'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#3FAE6A'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Market Index"
+                          }
+                        },
+                        "Property": "busy_label"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'10 Nov 2016'"
                       }
                     }
                   }

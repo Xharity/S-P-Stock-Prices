@@ -123,7 +123,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#D4A537'"
+                      "Value": "'#3FAE6A'"
                     }
                   }
                 }
@@ -138,7 +138,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#8C6414'"
+                      "Value": "'#A3302A'"
                     }
                   }
                 }
@@ -164,6 +164,47 @@
                     "Right": {
                       "Literal": {
                         "Value": "'Lost over half'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E0574B'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Stocks"
+                          }
+                        },
+                        "Property": "gain_band"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Lost up to half'"
                       }
                     }
                   }

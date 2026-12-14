@@ -201,6 +201,16 @@ def kpi_card(pg, x, y, w, h, measure, label, size=30.0, colour=None):
 
 
 S = "Stocks"
+UP, UP_DEEP, DOWN, DOWN_DEEP = "#3FAE6A", "#1E7A45", "#E0574B", "#A3302A"
+
+
+def paint(objs, entity, column, mapping):
+    """Colour named categories, for example rises green and falls red."""
+    for value, c in mapping.items():
+        objs["dataPoint"].append({"properties": {"fill": color(c)}, "selector": scope(entity, column, value)})
+    return objs
+
+
 asc = lambda field: {"field": field, "direction": "Ascending"}  # noqa: E731
 desc = lambda field: {"field": field, "direction": "Descending"}  # noqa: E731
 
@@ -227,8 +237,8 @@ header(p1, "Market overview", "Four in five stocks ended higher, with 2015 the e
        "From January 2014 to December 2017, 81% of the 474 stocks in the four year comparison ended higher, and the median price gain "
        "was 47%. The equal weight price index rose 55%. In 2015, gains stalled across the group. Only 49% of stocks rose, and the "
        "median stock slipped 0.4%.")
-for i, (m, label, c) in enumerate([("Ranked Stocks", "Stocks compared", None), ("Median Four Year Change", "Median price gain", None),
-                                   ("Share That Rose", "Stocks that rose", None), ("Index Gain", "Equal weight gain", None)]):
+for i, (m, label, c) in enumerate([("Ranked Stocks", "Stocks compared", None), ("Median Four Year Change", "Median price gain", UP),
+                                   ("Share That Rose", "Stocks that rose", UP), ("Index Gain", "Equal weight gain", UP)]):
     kpi_card(p1, 40 + i * 384, 196, 368, 104, m, label, colour=c)
 line_objs = {"dataPoint": [{"properties": {"fill": color(WINE)}}],
              "lineStyles": props(strokeWidth=lit(3)),
@@ -245,13 +255,13 @@ p1.chart("clusteredColumnChart", 1056, 316, 504, 272, "2015 was the only year th
          "Median price change of stocks in each year",
          {"Category": {"projections": [dict(proj(col("Stock Years", "year")), active=True)]},
           "Y": {"projections": [proj(mea(S, "Median Year Change"))]}},
-         objects=bars("Stock Years", "year", 2015, axis_start=-0.05), sort={"sort": [asc(col("Stock Years", "year"))], "isDefaultSort": False})
+         objects=bars("Stock Years", "year", 2015, axis_start=-0.05, fill=UP, hl=DOWN), sort={"sort": [asc(col("Stock Years", "year"))], "isDefaultSort": False})
 p1.insight(1056, 598, 504, 84, "The median price change was +16.1% in 2014, −0.4% in 2015, +13.4% in 2016 and +15.3% in 2017.", alert=True)
 p1.chart("clusteredColumnChart", 1056, 692, 504, 188, "Fewer than half of stocks rose in 2015",
          "Share of stocks that ended each year higher",
          {"Category": {"projections": [dict(proj(col("Stock Years", "year")), active=True)]},
           "Y": {"projections": [proj(mea(S, "Share Up In Year"))]}},
-         objects=bars("Stock Years", "year", 2015, axis_end=1.1), sort={"sort": [asc(col("Stock Years", "year"))], "isDefaultSort": False})
+         objects=bars("Stock Years", "year", 2015, axis_end=1.1, fill=UP, hl=DOWN), sort={"sort": [asc(col("Stock Years", "year"))], "isDefaultSort": False})
 p1.insight(1056, 890, 504, 88, "The share fell from 81% in 2014 to 49% in 2015, then recovered to 75% in both 2016 and 2017.")
 
 # ================================================================ Page 2  Leaders and laggards
@@ -263,14 +273,14 @@ header(p2, "Leaders and laggards", "NVIDIA gained 1,120%, and energy made up six
 p2.chart("clusteredBarChart", 40, 196, 752, 676, "NVIDIA was the clear leader",
          "Ten largest price changes, January 2014 to December 2017",
          {"Category": {"projections": [dict(proj(col(S, "symbol")), active=True)]}, "Y": {"projections": [proj(mea(S, "Four Year Change"))]}},
-         objects=bars(S, "symbol", "NVDA", fill=WINE), filters=[text_filter(S, "ranking_group", "Top 10")],
+         objects=bars(S, "symbol", "NVDA", fill=UP, hl=UP_DEEP), filters=[text_filter(S, "ranking_group", "Top 10")],
          sort={"sort": [desc(mea(S, "Four Year Change"))], "isDefaultSort": False})
 p2.insight(40, 884, 752, 94, "Its share price ended the period at about 12 times its starting level. Broadcom and Electronic Arts "
            "followed, with gains of 388% and 360%.", alert=True)
 p2.chart("clusteredBarChart", 808, 196, 752, 676, "Chesapeake Energy and Range Resources fell the most",
          "Ten largest price falls, January 2014 to December 2017",
          {"Category": {"projections": [dict(proj(col(S, "symbol")), active=True)]}, "Y": {"projections": [proj(mea(S, "Four Year Change"))]}},
-         objects=bars(S, "symbol", "CHK", fill=PETROL_SOFT, hl=HL), filters=[text_filter(S, "ranking_group", "Bottom 10")],
+         objects=bars(S, "symbol", "CHK", fill=DOWN, hl=DOWN_DEEP), filters=[text_filter(S, "ranking_group", "Bottom 10")],
          sort={"sort": [asc(mea(S, "Four Year Change"))], "isDefaultSort": False})
 p2.insight(808, 884, 752, 94, "Chesapeake declined 85% and Range Resources fell 79%. Mattel, down 68%, and Viacom, down 65%, "
            "recorded the largest declines outside energy.")
@@ -307,8 +317,8 @@ header(p4, "Risk of losing money", "Losses were common along the way, even in a 
 for i_, (m, label) in enumerate([("Index Drawdown", "Largest index fall"), ("Median Stock Fall", "Typical stock fall from its high"),
                                  ("Share That Halved", "Stocks that halved from a high"),
                                  ("One Year Stock Loss Chance", "Single stock loss chance, 1 year")]):
-    kpi_card(p4, 40 + i_ * 384, 196, 368, 104, m, label)
-dd_objs = {"dataPoint": [{"properties": {"fill": color(WINE)}}], "lineStyles": props(strokeWidth=lit(2)),
+    kpi_card(p4, 40 + i_ * 384, 196, 368, 104, m, label, colour=DOWN if i_ < 2 else None)
+dd_objs = {"dataPoint": [{"properties": {"fill": color(DOWN)}}, {"properties": {"fill": color(DOWN)}, "selector": {"metadata": "Stocks.Index Drawdown"}}], "lineStyles": props(strokeWidth=lit(2)),
            "categoryAxis": props(fontSize=lit(12.0), labelColor=color(INK), fontFamily=lit(FONT)),
            "valueAxis": props(fontSize=lit(12.0), labelColor=color(INK), fontFamily=lit(FONT)), "legend": props(show=lit(False))}
 p4.chart("lineChart", 40, 316, 1000, 272, "The index fell 15% from August 2015 to February 2016",
@@ -320,7 +330,7 @@ p4.insight(40, 598, 1000, 84, "The index peaked at 123 on 17 August 2015 and hit
 p4.chart("clusteredColumnChart", 40, 692, 1000, 206, "Most stocks gained, but 92 lost money over four years",
          "Number of stocks by four year price change",
          {"Category": {"projections": [dict(proj(col(S, "gain_band")), active=True)]}, "Y": {"projections": [proj(mea(S, "Ranked Stocks"))]}},
-         objects=cols("Lost over half", S, "gain_band"), filters=[bool_filter(S, "ranked", True)],
+         objects=paint(cols(fill=UP), S, "gain_band", {"Lost over half": DOWN_DEEP, "Lost up to half": DOWN}), filters=[bool_filter(S, "ranked", True)],
          sort={"sort": [asc(col(S, "gain_band"))], "isDefaultSort": False})
 p4.insight(40, 908, 1000, 70, "155 stocks rose by up to 50% and 144 by 50% to 100%. 83 more than doubled, while 82 lost up to half "
            "and 10 lost more than half.")
@@ -339,7 +349,7 @@ p4.chart("clusteredColumnChart", 1056, 692, 504, 206, "Calmer stocks gained more
          "Median four year change, stocks in four equal groups by volatility",
          {"Category": {"projections": [dict(proj(col(S, "volatility_group")), active=True)]},
           "Y": {"projections": [proj(mea(S, "Median Four Year Change"))]}},
-         objects=cols("Most volatile quarter", S, "volatility_group"), filters=[bool_filter(S, "ranked", True)],
+         objects=cols(fill=UP), filters=[bool_filter(S, "ranked", True)],
          sort={"sort": [asc(col(S, "volatility_group"))], "isDefaultSort": False})
 p4.insight(1056, 908, 504, 70, "Calmest quarter: up 51%, 97% ended higher. Most volatile: up 15%, 52% ended "
            "higher.", alert=True, size=13)
@@ -367,7 +377,7 @@ p5.chart("clusteredColumnChart", 40, 692, 1000, 206, "2017 was the calmest year 
          {"Category": {"projections": [dict(proj(col(MI, "year")), active=True)]}, "Y": {"projections": [proj(mea(S, "Index Volatility"))]}},
          objects=cols(2017, MI, "year"), sort={"sort": [asc(col(MI, "year"))], "isDefaultSort": False})
 p5.insight(40, 908, 1000, 70, "Volatility rose from 12% in 2014 to 15% in 2015 and 14% in 2016, then halved to 7% in 2017.")
-busy = cols("24 Aug 2015", MI, "busy_label", axis_start=0.0)
+busy = paint(cols(fill=DOWN, axis_start=0.0), MI, "busy_label", {"24 Aug 2015": DOWN_DEEP, "10 Nov 2016": UP})
 busy["valueAxis"] = props(show=lit(False), start=lit(0.0))
 p5.chart("clusteredBarChart", 1056, 316, 504, 272, "Four of the five busiest days were falling days",
          "Shares traded on the five busiest days, billions",

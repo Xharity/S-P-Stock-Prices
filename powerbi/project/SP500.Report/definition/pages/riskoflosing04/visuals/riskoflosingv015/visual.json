@@ -123,53 +123,12 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#D4A537'"
+                      "Value": "'#3FAE6A'"
                     }
                   }
                 }
               }
             }
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#8C6414'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Stocks"
-                          }
-                        },
-                        "Property": "volatility_group"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Most volatile quarter'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
           }
         }
       ],
