@@ -1,0 +1,94 @@
+table 'Market Index'
+	lineageTag: 6c5ddca2-fd8f-4b09-a14e-7f3b5fbdafdd
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8ccc77d5-e967-4efb-b3d0-16bfad6802e1
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column index_value
+		dataType: double
+		formatString: 0
+		lineageTag: 1449658c-1ba1-4747-add5-e06f48bde147
+		summarizeBy: none
+		sourceColumn: index_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column drawdown
+		dataType: double
+		formatString: 0%
+		lineageTag: 51224caf-1f52-45a7-9c01-4dfbf7dd1000
+		summarizeBy: none
+		sourceColumn: drawdown
+
+		annotation SummarizationSetBy = Automatic
+
+	column daily_change
+		dataType: double
+		formatString: 0.0%
+		lineageTag: fa975858-bd45-4e57-9efc-7ea30a293712
+		summarizeBy: none
+		sourceColumn: daily_change
+
+		annotation SummarizationSetBy = Automatic
+
+	column volume_m
+		dataType: double
+		formatString: #,0
+		lineageTag: f70c3ad4-bbf1-4312-befc-fc3a421767c7
+		summarizeBy: none
+		sourceColumn: volume_m
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 3f9b110e-45b2-47aa-832d-5401c0cf267c
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column busiest_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: fbd0b624-acb2-4fb2-a29e-d766235ab1a4
+		summarizeBy: none
+		sourceColumn: busiest_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column busy_label
+		dataType: string
+		lineageTag: 284fdc31-77a7-4090-aab4-10a89aaddf43
+		summarizeBy: none
+		sourceColumn: busy_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: b7bf3a8b-bd45-41ba-b5b3-0b438dcaab42
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Market Index' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "market_index.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"date", type date}, {"index_value", type number}, {"drawdown", type number}, {"daily_change", type number}, {"volume_m", type number}, {"month", type date}, {"busiest_rank", Int64.Type}, {"busy_label", type text}, {"year", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

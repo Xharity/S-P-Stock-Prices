@@ -1,0 +1,64 @@
+// DAX measures in the S&P 500 Stock Prices model (stored on the Stocks table)
+
+Companies =
+    COUNTROWS ( Stocks )
+
+'Ranked Stocks' =
+    CALCULATE ( COUNTROWS ( Stocks ), Stocks[ranked] = TRUE () )
+
+'Median Four Year Change' =
+    CALCULATE ( MEDIAN ( Stocks[four_year_change] ), Stocks[ranked] = TRUE () )
+
+'Share That Rose' =
+    DIVIDE ( CALCULATE ( COUNTROWS ( Stocks ), Stocks[ranked] = TRUE (), Stocks[four_year_change] > 0 ), [Ranked Stocks] )
+
+'Four Year Change' =
+    SUM ( Stocks[four_year_change] )
+
+'Median Year Change' =
+    MEDIAN ( 'Stock Years'[year_change] )
+
+'Share Up In Year' =
+    DIVIDE ( COUNTROWS ( FILTER ( 'Stock Years', 'Stock Years'[year_change] > 0 ) ), COUNTROWS ( 'Stock Years' ) )
+
+'Index Value' =
+    SUM ( 'Market Index'[index_value] )
+
+'Index End Value' =
+    CALCULATE ( [Index Value], LASTDATE ( 'Market Index'[date] ) )
+
+'Index Gain' =
+    DIVIDE ( [Index End Value], 100 ) - 1
+
+'Index Drawdown' =
+    MIN ( 'Market Index'[drawdown] )
+
+'Median Stock Fall' =
+    CALCULATE ( MEDIAN ( Stocks[max_drawdown] ), Stocks[ranked] = TRUE () )
+
+'Share That Halved' =
+    DIVIDE ( CALCULATE ( COUNTROWS ( Stocks ), Stocks[ranked] = TRUE (), Stocks[max_drawdown] <= -0.5 ), [Ranked Stocks] )
+
+'Index Loss Chance' =
+    SUM ( 'Holding Periods'[index_loss_chance] )
+
+'Stock Loss Chance' =
+    SUM ( 'Holding Periods'[stock_loss_chance] )
+
+'One Year Stock Loss Chance' =
+    CALCULATE ( [Stock Loss Chance], 'Holding Periods'[holding_period] = "1 year" )
+
+'Index Volatility' =
+    STDEV.S ( 'Market Index'[daily_change] ) * SQRT ( 252 )
+
+'Average Daily Volume' =
+    DIVIDE ( AVERAGE ( 'Market Index'[volume_m] ), 1000 )
+
+'Day Volume' =
+    DIVIDE ( SUM ( 'Market Index'[volume_m] ), 1000 )
+
+'Busiest Day Volume' =
+    DIVIDE ( MAX ( 'Market Index'[volume_m] ), 1000 )
+
+'Companies Joined' =
+    CALCULATE ( COUNTROWS ( Stocks ), Stocks[joined] = TRUE () )

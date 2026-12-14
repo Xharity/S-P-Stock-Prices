@@ -1,0 +1,286 @@
+table Stocks
+	lineageTag: afbf550b-7c93-4901-a088-7bc2606fe028
+
+	measure Companies = COUNTROWS ( Stocks )
+		formatString: #,0
+		displayFolder: Market
+		lineageTag: ca7431db-57d1-4fb8-b1e3-1fbb32fc5706
+
+	measure 'Ranked Stocks' = CALCULATE ( COUNTROWS ( Stocks ), Stocks[ranked] = TRUE () )
+		formatString: #,0
+		displayFolder: Market
+		lineageTag: 35921e20-82c0-408e-bf49-0b4952398d90
+
+	measure 'Median Four Year Change' = CALCULATE ( MEDIAN ( Stocks[four_year_change] ), Stocks[ranked] = TRUE () )
+		formatString: 0%
+		displayFolder: Market
+		lineageTag: 834de953-d940-4233-910b-4d35bb309772
+
+	measure 'Share That Rose' = DIVIDE ( CALCULATE ( COUNTROWS ( Stocks ), Stocks[ranked] = TRUE (), Stocks[four_year_change] > 0 ), [Ranked Stocks] )
+		formatString: 0%
+		displayFolder: Market
+		lineageTag: f730511a-d669-413d-88ed-3107755b4bec
+
+	measure 'Four Year Change' = SUM ( Stocks[four_year_change] )
+		formatString: 0%
+		displayFolder: Stock
+		lineageTag: 99ce8d43-e224-4aec-bd0f-d7161d7bb4d1
+
+	measure 'Median Year Change' = MEDIAN ( 'Stock Years'[year_change] )
+		formatString: 0.0%
+		displayFolder: Year
+		lineageTag: 86e4f5c2-faba-4d8b-b975-63f96405946c
+
+	measure 'Share Up In Year' = DIVIDE ( COUNTROWS ( FILTER ( 'Stock Years', 'Stock Years'[year_change] > 0 ) ), COUNTROWS ( 'Stock Years' ) )
+		formatString: 0%
+		displayFolder: Year
+		lineageTag: c57cf4bf-01a6-4c08-be0b-9e17ac987df7
+
+	measure 'Index Value' = SUM ( 'Market Index'[index_value] )
+		formatString: 0
+		displayFolder: Index
+		lineageTag: 3e970db0-447c-4aa0-9ace-324514a1ce14
+
+	measure 'Index End Value' = CALCULATE ( [Index Value], LASTDATE ( 'Market Index'[date] ) )
+		formatString: 0
+		displayFolder: Index
+		lineageTag: dbf04877-2472-40d0-82ff-2ea3cb854d0c
+
+	measure 'Index Gain' = DIVIDE ( [Index End Value], 100 ) - 1
+		formatString: 0%
+		displayFolder: Index
+		lineageTag: fc8e2179-469c-4e35-a30d-40ec311fd092
+
+	measure 'Index Drawdown' = MIN ( 'Market Index'[drawdown] )
+		formatString: 0%
+		displayFolder: Risk
+		lineageTag: d0258b59-856d-40ad-b4be-c89b3be6a77f
+
+	measure 'Median Stock Fall' = CALCULATE ( MEDIAN ( Stocks[max_drawdown] ), Stocks[ranked] = TRUE () )
+		formatString: 0%
+		displayFolder: Risk
+		lineageTag: 806d68df-a730-44c8-ada2-58dffc4a04fc
+
+	measure 'Share That Halved' = DIVIDE ( CALCULATE ( COUNTROWS ( Stocks ), Stocks[ranked] = TRUE (), Stocks[max_drawdown] <= -0.5 ), [Ranked Stocks] )
+		formatString: 0%
+		displayFolder: Risk
+		lineageTag: d7a1cf78-db76-465c-8d02-c38d63efe95e
+
+	measure 'Index Loss Chance' = SUM ( 'Holding Periods'[index_loss_chance] )
+		formatString: 0%
+		displayFolder: Risk
+		lineageTag: cd9f066c-d753-4d04-9bb6-5caf9700aa22
+
+	measure 'Stock Loss Chance' = SUM ( 'Holding Periods'[stock_loss_chance] )
+		formatString: 0%
+		displayFolder: Risk
+		lineageTag: 3826657c-c070-469d-b7e7-a4814d87f7dd
+
+	measure 'One Year Stock Loss Chance' = CALCULATE ( [Stock Loss Chance], 'Holding Periods'[holding_period] = "1 year" )
+		formatString: 0%
+		displayFolder: Risk
+		lineageTag: c714da57-e27f-450f-aebc-3eeec971e472
+
+	measure 'Index Volatility' = STDEV.S ( 'Market Index'[daily_change] ) * SQRT ( 252 )
+		formatString: 0%
+		displayFolder: Risk
+		lineageTag: cd515732-81b7-490b-bd86-1f83b5266aa6
+
+	measure 'Average Daily Volume' = DIVIDE ( AVERAGE ( 'Market Index'[volume_m] ), 1000 )
+		formatString: 0.0 "bn"
+		displayFolder: Trading
+		lineageTag: b3ca3bda-5a2d-4dca-865c-4b04fc6dd7d4
+
+	measure 'Day Volume' = DIVIDE ( SUM ( 'Market Index'[volume_m] ), 1000 )
+		formatString: 0.0 "bn"
+		displayFolder: Trading
+		lineageTag: 2375fe34-a687-42a3-9038-23494aca8000
+
+	measure 'Busiest Day Volume' = DIVIDE ( MAX ( 'Market Index'[volume_m] ), 1000 )
+		formatString: 0.0 "bn"
+		displayFolder: Trading
+		lineageTag: 0d1f6309-26cf-4aec-9ed4-f3b81d9da96d
+
+	measure 'Companies Joined' = CALCULATE ( COUNTROWS ( Stocks ), Stocks[joined] = TRUE () )
+		formatString: #,0
+		displayFolder: Trading
+		lineageTag: bdb96c41-3d44-4f99-9cff-6f41be8c3546
+
+	column symbol
+		dataType: string
+		lineageTag: 8c157b01-bbaa-4be8-b7a7-6c4f72b7f57d
+		summarizeBy: none
+		sourceColumn: symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7de01290-de56-4ece-9d0c-6f3ebafe7770
+		summarizeBy: none
+		sourceColumn: first_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8be49b92-3425-4c48-aa20-269e11f256f0
+		summarizeBy: none
+		sourceColumn: last_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column trading_days
+		dataType: int64
+		formatString: 0
+		lineageTag: c9f1dffc-6ba0-428e-9ce2-4631313b5d88
+		summarizeBy: none
+		sourceColumn: trading_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_close
+		dataType: double
+		formatString: 0.00
+		lineageTag: d2e0e09c-cd3e-4e12-9a9d-b68abeca0920
+		summarizeBy: none
+		sourceColumn: first_close
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_close
+		dataType: double
+		formatString: 0.00
+		lineageTag: d394e18a-7aab-4593-91e3-42e746ae2ea4
+		summarizeBy: none
+		sourceColumn: last_close
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_history
+		dataType: boolean
+		lineageTag: 9f2269bf-13a7-4227-b4a7-7745ae6e82fd
+		summarizeBy: none
+		sourceColumn: full_history
+
+		annotation SummarizationSetBy = Automatic
+
+	column unadjusted_event
+		dataType: boolean
+		lineageTag: e6789b79-4fe5-4b73-8759-2559aca9162f
+		summarizeBy: none
+		sourceColumn: unadjusted_event
+
+		annotation SummarizationSetBy = Automatic
+
+	column ranked
+		dataType: boolean
+		lineageTag: 270e1492-53b6-4cfd-b9b6-8d7bcfbfda2a
+		summarizeBy: none
+		sourceColumn: ranked
+
+		annotation SummarizationSetBy = Automatic
+
+	column four_year_change
+		dataType: double
+		formatString: 0%
+		lineageTag: 8269845d-61b3-4ff6-80a5-135e1f924b10
+		summarizeBy: none
+		sourceColumn: four_year_change
+
+		annotation SummarizationSetBy = Automatic
+
+	column ranking_group
+		dataType: string
+		lineageTag: fd39ea9e-bff1-4156-9546-bd83933118f3
+		summarizeBy: none
+		sourceColumn: ranking_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column volatility
+		dataType: double
+		formatString: 0%
+		lineageTag: 092b916c-d48e-4c37-acc7-0a1cb1674ef7
+		summarizeBy: none
+		sourceColumn: volatility
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_drawdown
+		dataType: double
+		formatString: 0%
+		lineageTag: 8d314e4c-69d2-4648-a4ef-cd8d9b2eb790
+		summarizeBy: none
+		sourceColumn: max_drawdown
+
+		annotation SummarizationSetBy = Automatic
+
+	column volatility_group
+		dataType: string
+		lineageTag: 53c2e043-5bbe-49d9-a5a9-e9ceb0596604
+		summarizeBy: none
+		sourceColumn: volatility_group
+		sortByColumn: volatility_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column volatility_order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 72f1ab9a-10f5-4f20-b0a1-bcf72bd427ca
+		summarizeBy: none
+		sourceColumn: volatility_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column gain_band
+		dataType: string
+		lineageTag: 3936e560-5ea3-412b-ba2a-0456ecda343e
+		summarizeBy: none
+		sourceColumn: gain_band
+		sortByColumn: gain_band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column gain_band_order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: af6b428d-bc00-431f-9429-4ce12c0b52f9
+		summarizeBy: none
+		sourceColumn: gain_band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column joined
+		dataType: boolean
+		lineageTag: 27da65a4-8ff9-49f3-adbe-94dcc48946aa
+		summarizeBy: none
+		sourceColumn: joined
+
+		annotation SummarizationSetBy = Automatic
+
+	column join_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 88e9f0f0-f056-4dc4-b705-a4c87bb339df
+		summarizeBy: none
+		sourceColumn: join_year
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Stocks = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "stocks.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"symbol", type text}, {"first_date", type date}, {"last_date", type date}, {"trading_days", Int64.Type}, {"first_close", type number}, {"last_close", type number}, {"full_history", type logical}, {"unadjusted_event", type logical}, {"ranked", type logical}, {"four_year_change", type number}, {"ranking_group", type text}, {"volatility", type number}, {"max_drawdown", type number}, {"volatility_group", type text}, {"volatility_order", Int64.Type}, {"gain_band", type text}, {"gain_band_order", Int64.Type}, {"joined", type logical}, {"join_year", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

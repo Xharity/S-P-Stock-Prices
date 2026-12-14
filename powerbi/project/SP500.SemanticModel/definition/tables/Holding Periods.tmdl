@@ -1,0 +1,51 @@
+table 'Holding Periods'
+	lineageTag: d5feb1ec-aa4f-44fe-93a2-756aaa416469
+
+	column holding_period
+		dataType: string
+		lineageTag: 97d44f56-19c2-45b0-98ff-3ffd9c0fddcf
+		summarizeBy: none
+		sourceColumn: holding_period
+		sortByColumn: period_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 5bd0cf72-2b11-4873-b2a5-22b5f7f0cefb
+		summarizeBy: none
+		sourceColumn: period_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column index_loss_chance
+		dataType: double
+		formatString: 0%
+		lineageTag: 18453474-b851-4c90-ae89-650a9a52a3d2
+		summarizeBy: none
+		sourceColumn: index_loss_chance
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_loss_chance
+		dataType: double
+		formatString: 0%
+		lineageTag: 618d6d21-330e-4ace-8ba2-6a1b02d6462a
+		summarizeBy: none
+		sourceColumn: stock_loss_chance
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Holding Periods' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "holding_periods.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"holding_period", type text}, {"period_order", Int64.Type}, {"index_loss_chance", type number}, {"stock_loss_chance", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

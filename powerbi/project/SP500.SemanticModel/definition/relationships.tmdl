@@ -1,0 +1,3 @@
+relationship 38cffcca-c6e5-4079-9c99-2e4e2b5083df
+	fromColumn: 'Stock Years'.symbol
+	toColumn: Stocks.symbol

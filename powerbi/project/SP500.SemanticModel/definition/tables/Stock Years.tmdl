@@ -1,0 +1,41 @@
+table 'Stock Years'
+	lineageTag: 610eae6d-c5e9-4403-bb2f-a337bf1842d6
+
+	column symbol
+		dataType: string
+		isHidden
+		lineageTag: dd6efdb0-eff2-4f68-944b-4ae1261cf17d
+		summarizeBy: none
+		sourceColumn: symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: c8e4f33a-0d84-49e6-a480-a220410830c2
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_change
+		dataType: double
+		formatString: 0%
+		lineageTag: 83ace5d0-f21e-48fd-8ede-f51130d8f732
+		summarizeBy: none
+		sourceColumn: year_change
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Stock Years' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "stock_years.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"symbol", type text}, {"year", Int64.Type}, {"year_change", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
